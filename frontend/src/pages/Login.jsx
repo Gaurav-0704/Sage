@@ -2,6 +2,11 @@ import React, { useState } from "react";
 import { useNavigate, Navigate, Link } from "react-router-dom";
 import { useAuth } from "../auth";
 
+const DEMO_ACCOUNTS = [
+  { role: "Owner", email: "owner@sage.school", password: "owner123", note: "Full access — start here" },
+  { role: "Staff", email: "staff@sage.school", password: "staff123", note: "Front office" },
+];
+
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
@@ -9,6 +14,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showDemo, setShowDemo] = useState(true);   // popup opens on load
 
   if (user) return <Navigate to="/" replace />;
 
@@ -20,6 +26,12 @@ export default function Login() {
     } catch (e) {
       setErr(e?.response?.data?.detail || "Login failed");
     } finally { setBusy(false); }
+  };
+
+  const fillAccount = (acc) => {
+    setEmail(acc.email);
+    setPassword(acc.password);
+    setShowDemo(false);
   };
 
   return (
@@ -56,17 +68,51 @@ export default function Login() {
           <Link to="/signup">Create an account</Link>
         </div>
 
-        <div className="auth-hint">
-          <strong>Demo accounts</strong><br/>
-          Owner: owner@sage.school / owner123<br/>
-          Staff: staff@sage.school / staff123<br/>
-          Teachers / Students: see <code>tools/seed_demo.py</code> output
-        </div>
+        <button type="button" className="btn btn-secondary" style={{ marginTop: 4 }}
+                onClick={() => setShowDemo(true)}>
+          🔑 Show demo login details
+        </button>
 
         <div style={{ textAlign: "center", marginTop: 16, fontSize: 11, color: "var(--text-3)" }}>
           © 2026 Gaurav Singh Thakur
         </div>
       </form>
+
+      {showDemo && (
+        <div className="modal-backdrop" onClick={() => setShowDemo(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ width: 420 }}>
+            <h3>Welcome to the Sage demo 👋</h3>
+            <p className="text-2" style={{ fontSize: 13, marginTop: -4, marginBottom: 14 }}>
+              Pick an account to try it — click <strong>Use</strong> and it fills the form, then press <strong>Sign in</strong>.
+            </p>
+
+            {DEMO_ACCOUNTS.map((acc) => (
+              <div key={acc.email} className="card" style={{ padding: 12, marginBottom: 10 }}>
+                <div className="flex between items-center">
+                  <div>
+                    <div style={{ fontWeight: 700 }}>{acc.role}</div>
+                    <div className="text-3" style={{ fontSize: 11 }}>{acc.note}</div>
+                  </div>
+                  <button type="button" className="btn" style={{ padding: "6px 14px", fontSize: 13 }}
+                          onClick={() => fillAccount(acc)}>Use</button>
+                </div>
+                <div className="text-2" style={{ fontSize: 12, marginTop: 8 }}>
+                  <code>{acc.email}</code> · <code>{acc.password}</code>
+                </div>
+              </div>
+            ))}
+
+            <div className="text-3" style={{ fontSize: 11, marginTop: 4 }}>
+              This is a shared demo — please don't store real data. You can change the
+              password anytime from Settings.
+            </div>
+
+            <div className="flex" style={{ justifyContent: "flex-end", marginTop: 14 }}>
+              <button type="button" className="btn btn-secondary" onClick={() => setShowDemo(false)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
