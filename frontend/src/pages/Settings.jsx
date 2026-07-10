@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { api } from "../api";
+import { api, store, USER_KEY } from "../api";
 import { useAuth } from "../auth";
 import { getPref, setPref, PREF_KEYS, apply as applyPrefs } from "../preferences";
 
@@ -121,8 +121,8 @@ function ProfileCard({ user }) {
     e.preventDefault(); setMsg(""); setErr(""); setBusy(true);
     try {
       const r = await api.put("/auth/me", { name, email });
-      localStorage.setItem("sage_user", JSON.stringify({
-        ...JSON.parse(localStorage.getItem("sage_user") || "{}"),
+      store.setItem(USER_KEY, JSON.stringify({
+        ...JSON.parse(store.getItem(USER_KEY) || "{}"),
         ...r.data,
       }));
       setMsg("Profile updated. Sign out and back in for the change to take full effect.");

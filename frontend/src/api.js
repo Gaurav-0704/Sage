@@ -9,11 +9,23 @@ export const API_BASE = process.env.REACT_APP_API_BASE || "http://127.0.0.1:8000
 export const TOKEN_KEY = "sage_token";
 export const USER_KEY  = "sage_user";
 
+// The session lives in sessionStorage (per-tab), not localStorage — so opening
+// the app in a new tab always starts at the login page instead of inheriting
+// another tab's login. `store` is the single source of truth for the session.
+export const store = window.sessionStorage;
+
+// One-time cleanup: drop any old localStorage session from before this change,
+// so returning visitors also land on the login page.
+try {
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.localStorage.removeItem(USER_KEY);
+} catch (e) { /* ignore */ }
+
 export const api = axios.create({ baseURL: API_BASE });
 
 // Attach JWT on every request.
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = store.getItem(TOKEN_KEY);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -23,8 +35,8 @@ api.interceptors.response.use(
   (r) => r,
   (err) => {
     if (err?.response?.status === 401) {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
+      store.removeItem(TOKEN_KEY);
+      store.removeItem(USER_KEY);
       if (window.location.pathname !== "/login") window.location.href = "/login";
     }
     return Promise.reject(err);

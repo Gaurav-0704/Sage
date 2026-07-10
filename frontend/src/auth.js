@@ -1,25 +1,25 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
-import { api, TOKEN_KEY, USER_KEY } from "./api";
+import { api, store, TOKEN_KEY, USER_KEY } from "./api";
 
 const AuthCtx = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = store.getItem(USER_KEY);
     return raw ? JSON.parse(raw) : null;
   });
 
   const login = useCallback(async (email, password) => {
     const res = await api.post("/auth/login", { email, password });
-    localStorage.setItem(TOKEN_KEY, res.data.access_token);
-    localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
+    store.setItem(TOKEN_KEY, res.data.access_token);
+    store.setItem(USER_KEY, JSON.stringify(res.data.user));
     setUser(res.data.user);
     return res.data.user;
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    store.removeItem(TOKEN_KEY);
+    store.removeItem(USER_KEY);
     setUser(null);
   }, []);
 

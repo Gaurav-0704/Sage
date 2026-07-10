@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { api, API_BASE, TOKEN_KEY } from "../api";
+import { api, API_BASE, TOKEN_KEY, store } from "../api";
 
 const SUGGESTIONS = [
   "Show me the dashboard summary.",
@@ -58,7 +58,7 @@ export default function OwnerAI() {
     setStreaming(true);
     setStreamText("");
     setErr("");
-    const token = localStorage.getItem(TOKEN_KEY);
+    const token = store.getItem(TOKEN_KEY);
 
     try {
       const res = await fetch(`${API_BASE}/ai/stream`, {
