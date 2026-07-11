@@ -105,6 +105,8 @@ Sign in with `owner@sage.school` / `owner123`, then change the password in **Set
 
 Deploying to the cloud (single service + Postgres on Railway) is documented in **[DEPLOY.md](DEPLOY.md)**.
 
+> **Note on the live demo.** The hosted instance is a shared prototype for evaluation. As the owner you'll see a **"Clear all data & start fresh"** control on the dashboard (and in Settings → Danger zone) that wipes the sample data so you can try the system from an empty slate — your students/payments then persist normally in the database and the export sheet. That one-click reset is a **prototype/demo convenience and is not meant for a real production deployment**; remove it (the `ClearDataButton` and the `/api/config/reset-data` endpoint) before running a live school.
+
 ---
 
 ## Tech stack

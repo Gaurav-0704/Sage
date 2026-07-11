@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmtDate } from "../api";
-import CredentialsCard from "../components/CredentialsCard";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
@@ -32,8 +31,6 @@ export default function StudentDashboard() {
         </div>
         <span className="pill green">Student</span>
       </div>
-
-      <CredentialsCard/>
 
       <div className="grid grid-cols-3 mb-16">
         <div className="card stat">

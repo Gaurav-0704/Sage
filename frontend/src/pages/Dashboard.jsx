@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, fmtINR } from "../api";
 import { useAuth } from "../auth";
-import CredentialsCard from "../components/CredentialsCard";
+import ClearDataButton from "../components/ClearDataButton";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
@@ -89,7 +89,18 @@ export default function Dashboard() {
 
       {err && <div className="error-banner">{err}</div>}
 
-      <CredentialsCard />
+      {/* PROTOTYPE ONLY: lets a demo visitor wipe the data and start fresh.
+          Remove this banner for a real production deployment. */}
+      {isOwner && (
+        <div className="card mb-16" style={{ display: "flex", justifyContent: "space-between",
+              alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div className="text-2" style={{ fontSize: 13 }}>
+            🧪 <strong>Prototype demo.</strong> The data here is for testing only — not for real use.
+            Keep exploring, or reset to a clean, empty system.
+          </div>
+          <ClearDataButton label="Clear all data & start fresh" />
+        </div>
+      )}
 
       {d && (
         <>

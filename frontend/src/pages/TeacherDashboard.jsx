@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmtDate } from "../api";
 import { useAuth } from "../auth";
-import CredentialsCard from "../components/CredentialsCard";
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
@@ -26,8 +25,6 @@ export default function TeacherDashboard() {
       </div>
 
       {err && <div className="error-banner">{err}</div>}
-
-      <CredentialsCard/>
 
       {d && (
         <>

@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { openReceipt } from "../receipt";
-import CredentialsCard from "../components/CredentialsCard";
 
 export default function StaffDashboard() {
   const { user } = useAuth();
@@ -32,8 +31,6 @@ export default function StaffDashboard() {
       </div>
 
       {err && <div className="error-banner">{err}</div>}
-
-      <CredentialsCard/>
 
       <div className="tile-grid">
         {tiles.map((t) => (

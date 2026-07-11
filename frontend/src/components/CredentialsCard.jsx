@@ -13,16 +13,15 @@ const DEFAULT_PWD = {
   staff:   "staff123",
   teacher: "teacher123",
   student: "student123",
+  parent:  "parent123",
 };
 
 const ALL_DEMO = [
-  { role: "owner",   email: "owner@sage.school", pwd: "owner123",   name: "School Owner" },
-  { role: "staff",   email: "staff@sage.school", pwd: "staff123",   name: "Front Office" },
-  { role: "teacher", email: "teacher1@sage.school",  pwd: "teacher123", name: "Teacher 1 (can do front office)" },
-  { role: "teacher", email: "teacher2@sage.school",  pwd: "teacher123", name: "Teacher 2 (can do front office)" },
-  { role: "teacher", email: "teacher3@sage.school",  pwd: "teacher123", name: "Teacher 3" },
-  { role: "student", email: "sage0001@sage.school", pwd: "student123", name: "Student #1 (any sage0001..sage0500 works)" },
-  { role: "student", email: "sage0150@sage.school", pwd: "student123", name: "Student #150" },
+  { role: "owner",   email: "owner@sage.school",    pwd: "owner123",   name: "Full access — start here" },
+  { role: "staff",   email: "staff@sage.school",    pwd: "staff123",   name: "Front office" },
+  { role: "teacher", email: "teacher1@sage.school", pwd: "teacher123", name: "Only if demo data is seeded (SEED_DEMO=true)" },
+  { role: "student", email: "student1@sage.school", pwd: "student123", name: "Only if demo data is seeded" },
+  { role: "parent",  email: "parent1@sage.school",  pwd: "parent123",  name: "Only if demo data is seeded" },
 ];
 
 export default function CredentialsCard() {
@@ -31,12 +30,8 @@ export default function CredentialsCard() {
   const [showAll, setShowAll] = useState(false);
   if (!user) return null;
 
-  const isDemo = (
-    (user.role === "owner"   && user.email === "owner@sage.school") ||
-    (user.role === "staff"   && user.email === "staff@sage.school") ||
-    (user.role === "teacher" && user.email.endsWith("@sage.school")) ||
-    (user.role === "student" && /^sage\d{4}@sage\.school$/.test(user.email))
-  );
+  // Seeded demo logins all live on the @sage.school domain with a known default.
+  const isDemo = !!user.email && user.email.endsWith("@sage.school") && !!DEFAULT_PWD[user.role];
   const defaultPwd = DEFAULT_PWD[user.role];
 
   return (
