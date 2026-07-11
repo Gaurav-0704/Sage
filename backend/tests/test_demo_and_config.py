@@ -44,3 +44,29 @@ class TestConfig:
         assert set(status.keys()) == {"ai", "email", "payments"}
         for v in status.values():
             assert "configured" in v and "env" in v
+
+
+class TestClearData:
+    def test_clears_operational_data_keeps_owner_staff(self, db):
+        # seed a full demo, plus an owner + staff to keep
+        db.add(models.User(name="Owner", email="owner@x.com", password="x",
+                           role="owner", status="active"))
+        db.add(models.User(name="Staff", email="staff@x.com", password="x",
+                           role="staff", status="active"))
+        db.commit()
+        demo_seed.seed_demo(db)
+        assert db.query(models.Student).count() == 10
+
+        deleted = config_agent.clear_school_data(db)
+
+        # operational data gone
+        assert db.query(models.Student).count() == 0
+        assert db.query(models.Teacher).count() == 0
+        assert db.query(models.Fee).count() == 0
+        assert db.query(models.Attendance).count() == 0
+        assert db.query(models.Announcement).count() == 0
+        # owner + staff logins kept; teacher/student/parent logins removed
+        roles = {u.role for u in db.query(models.User).all()}
+        assert roles == {"owner", "staff"}
+        # returns non-zero counts of what it removed
+        assert deleted.get("students") == 10

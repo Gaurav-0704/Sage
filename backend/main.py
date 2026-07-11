@@ -184,6 +184,18 @@ app = FastAPI(
 
 app.add_middleware(AuditMiddleware)
 
+
+@app.middleware("http")
+async def no_store_api(request, call_next):
+    """Stop browsers caching API responses, so freshly added/edited data shows
+    immediately after a save instead of only after a hard reload."""
+    response = await call_next(request)
+    if request.url.path.startswith("/api"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
 # CORS origins are env-driven for deploy. ALLOWED_ORIGINS is a comma-separated
 # list of frontend URLs; defaults to local dev.
 _default_origins = "http://localhost:3000,http://127.0.0.1:3000"

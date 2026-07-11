@@ -23,6 +23,62 @@ export default function Settings() {
       <DisplayCard/>
       <NotificationsCard user={user}/>
       <AccountCard user={user}/>
+      {user?.role === "owner" && <DangerCard/>}
+    </div>
+  );
+}
+
+/* ---------- Danger zone (owner) ---------- */
+function DangerCard() {
+  const [confirming, setConfirming] = useState(false);
+  const [word, setWord] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+
+  const clearAll = async () => {
+    setBusy(true); setErr(""); setMsg("");
+    try {
+      const r = await api.post("/config/reset-data");
+      const n = Object.values(r.data.deleted || {}).reduce((a, b) => a + b, 0);
+      setMsg(`Done — cleared ${n} record(s). The system is now empty.`);
+      setConfirming(false); setWord("");
+      setTimeout(() => window.location.reload(), 1200);
+    } catch (e) {
+      setErr(e?.response?.data?.detail || "Couldn't clear data");
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="settings-section" style={{ borderColor: "var(--red, #d9534f)" }}>
+      <h3 style={{ color: "var(--red)" }}>Danger zone</h3>
+      <div className="subtitle">
+        Permanently delete <strong>all school data</strong> — students, teachers, parents,
+        fees, payments, attendance, timetable, marks and assignments — leaving a clean,
+        empty system. Your owner and staff logins, accounts, tiles and settings are kept.
+        This cannot be undone.
+      </div>
+      {err && <div className="error-banner">{err}</div>}
+      {msg && <div className="success-banner">{msg}</div>}
+
+      {!confirming ? (
+        <button className="btn btn-danger" onClick={() => setConfirming(true)}>
+          Clear all school data
+        </button>
+      ) : (
+        <div className="card" style={{ padding: 14, border: "1px solid var(--red)" }}>
+          <div className="text-2" style={{ marginBottom: 8 }}>
+            Type <strong>CLEAR</strong> to confirm — this deletes everything above.
+          </div>
+          <div className="flex gap-8 items-center flex-wrap">
+            <input className="input" style={{ width: 160 }} value={word}
+                   onChange={(e) => setWord(e.target.value)} placeholder="CLEAR" autoFocus/>
+            <button className="btn btn-danger" disabled={busy || word !== "CLEAR"}
+                    onClick={clearAll}>{busy ? "Clearing…" : "Yes, delete everything"}</button>
+            <button className="btn btn-secondary" disabled={busy}
+                    onClick={() => { setConfirming(false); setWord(""); }}>Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
