@@ -3,9 +3,11 @@
  * Strategy:
  *   - navigations: network-first, fall back to cached index.html when offline.
  *   - same-origin static GETs (JS/CSS/img/font): stale-while-revalidate.
- *   - API calls live on a different origin and non-GETs are never cached.
+ *   - /api/* is NEVER cached — always straight to the network — so freshly
+ *     added/edited/deleted data shows immediately (in single-service mode the
+ *     API is same-origin, so it must be excluded explicitly).
  */
-const CACHE = "sage-v1";
+const CACHE = "sage-v2";
 const SHELL = [
   "/", "/index.html", "/manifest.json",
   "/favicon.ico", "/logo192.png", "/logo512.png",
@@ -30,7 +32,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // don't touch the API origin
+  // Never intercept API calls — different origin (two-service) OR same-origin
+  // /api (single-service). They must always hit the network so data is fresh.
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

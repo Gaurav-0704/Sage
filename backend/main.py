@@ -265,6 +265,10 @@ if os.path.isdir(FRONTEND_BUILD_DIR):
 
     _index = os.path.join(FRONTEND_BUILD_DIR, "index.html")
 
+    # index.html + the service worker must always be revalidated so app and SW
+    # updates (like cache-strategy changes) reach users without a hard refresh.
+    _no_cache = {"Cache-Control": "no-cache, must-revalidate"}
+
     @app.get("/{full_path:path}")
     def spa(full_path: str):
         # Never let the SPA swallow API calls.
@@ -272,8 +276,9 @@ if os.path.isdir(FRONTEND_BUILD_DIR):
             return JSONResponse({"detail": "Not Found"}, status_code=404)
         candidate = os.path.join(FRONTEND_BUILD_DIR, full_path)
         if full_path and os.path.isfile(candidate):
-            return FileResponse(candidate)
-        return FileResponse(_index)
+            headers = _no_cache if full_path == "service-worker.js" else None
+            return FileResponse(candidate, headers=headers)
+        return FileResponse(_index, headers=_no_cache)
 else:
     @app.get("/")
     def root():
