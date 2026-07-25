@@ -1,0 +1,40 @@
+# Normalize line endings across OSes (root cause fix for CRLF/LF churn).
+# All text files are stored as LF in the repo; git auto-detects text vs binary.
+* text=auto eol=lf
+
+# Explicit LF for common source/text types
+*.py    text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.csv   text eol=lf
+*.sh    text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+*.txt   text eol=lf
+
+# Windows batch files must stay CRLF
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Treat as binary (never touch line endings)
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.db    binary
+
+# Keep GitHub language stats accurate (don't count the built bundle)
+frontend/build/**  linguist-generated
