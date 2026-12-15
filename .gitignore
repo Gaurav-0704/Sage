@@ -44,3 +44,7 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Runtime CSV mirrors written by the app (student/teacher records). Never commit.
+data/students_master.csv
+data/teachers.csv
