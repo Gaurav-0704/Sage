@@ -15,6 +15,7 @@ import auth
 import models
 import notifications
 import schemas
+from demo_mode import forbid_in_demo
 from dependencies import get_db, get_current_user, require_owner
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -234,7 +235,7 @@ def forgot_password(payload: schemas.ForgotIn, db: Session = Depends(get_db)):
             "message": "If that email exists, a verification code has been sent."}
 
 
-@router.post("/reset")
+@router.post("/reset", dependencies=[Depends(forbid_in_demo)])
 def reset_password(payload: schemas.ResetIn, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.email == payload.email).first()
     if not user:
@@ -269,7 +270,7 @@ def me(user: models.User = Depends(get_current_user)):
     return user
 
 
-@router.put("/me", response_model=schemas.UserOut)
+@router.put("/me", response_model=schemas.UserOut, dependencies=[Depends(forbid_in_demo)])
 def update_me(payload: schemas.UserUpdate,
               user: models.User = Depends(get_current_user),
               db: Session = Depends(get_db)):
@@ -284,7 +285,7 @@ def update_me(payload: schemas.UserUpdate,
     return user
 
 
-@router.put("/me/password")
+@router.put("/me/password", dependencies=[Depends(forbid_in_demo)])
 def change_password(payload: schemas.PasswordChange,
                     user: models.User = Depends(get_current_user),
                     db: Session = Depends(get_db)):
@@ -322,7 +323,7 @@ def list_users(db: Session = Depends(get_db),
     return db.query(models.User).order_by(models.User.id).all()
 
 
-@router.delete("/users/{user_id}")
+@router.delete("/users/{user_id}", dependencies=[Depends(forbid_in_demo)])
 def delete_user(user_id: int,
                 db: Session = Depends(get_db),
                 owner: models.User = Depends(require_owner)):

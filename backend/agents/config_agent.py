@@ -11,6 +11,8 @@ values, and tells the owner which env var to set.
 import os
 
 from fastapi import APIRouter, Depends
+
+from demo_mode import demo_mode_enabled, forbid_reset_data, reset_data_allowed
 from sqlalchemy.orm import Session
 
 import models
@@ -49,11 +51,18 @@ def _integration_status() -> dict:
     }
 
 
+@router.get("/public")
+def public_config():
+    """Unauthenticated: only UI flags (show demo logins? offer the dev-only data wipe?)."""
+    return {"demo_mode": demo_mode_enabled(), "reset_data_allowed": reset_data_allowed()}
+
+
 @router.get("", response_model=schemas.ConfigOut)
 def get_config(db: Session = Depends(get_db),
                _user: models.User = Depends(require_school_member)):
     """School profile + which integrations are configured (no secret values)."""
-    return schemas.ConfigOut(profile=_profile(db), integrations=_integration_status())
+    return schemas.ConfigOut(profile=_profile(db), integrations=_integration_status(),
+                             demo_mode=demo_mode_enabled())
 
 
 @router.put("/profile", response_model=schemas.ConfigOut)
@@ -70,7 +79,8 @@ def update_profile(payload: schemas.SchoolProfileIn,
             else:
                 db.add(models.Setting(key=k, value=data[k]))
     db.commit()
-    return schemas.ConfigOut(profile=_profile(db), integrations=_integration_status())
+    return schemas.ConfigOut(profile=_profile(db), integrations=_integration_status(),
+                             demo_mode=demo_mode_enabled())
 
 
 def clear_school_data(db: Session) -> dict:
@@ -128,7 +138,7 @@ def clear_school_data(db: Session) -> dict:
     return {k: v for k, v in counts.items() if v}
 
 
-@router.post("/reset-data")
+@router.post("/reset-data", dependencies=[Depends(forbid_reset_data)])
 def reset_data(db: Session = Depends(get_db),
                _owner: models.User = Depends(require_owner)):
     """DANGER: wipe all school data, keeping the empty system + owner/staff logins."""

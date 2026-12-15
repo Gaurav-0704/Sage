@@ -3,11 +3,14 @@ Shared constants used across agents. One source of truth for things like
 class ordering — fixing it here fixes it everywhere.
 """
 
+import os
 from pathlib import Path
 
 # Where the editable source CSVs live. Backend re-writes these whenever a
 # student or teacher record changes, so the files always reflect the DB.
-DATA_DIR       = Path(__file__).resolve().parent.parent / "data"
+# SAGE_DATA_DIR overrides the location (tests point it at a temp dir so they
+# never rewrite the tracked data/ files).
+DATA_DIR       = Path(os.getenv("SAGE_DATA_DIR") or Path(__file__).resolve().parent.parent / "data")
 STUDENTS_CSV   = DATA_DIR / "seed_students.csv"
 TEACHERS_CSV   = DATA_DIR / "teachers.csv"
 # Registrar's archive — every student that has ever existed in the

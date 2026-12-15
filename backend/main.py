@@ -20,6 +20,7 @@ from sqlalchemy import text
 
 import models
 import auth
+from demo_mode import demo_mode_enabled
 from database import SessionLocal, engine, Base
 from audit_middleware import AuditMiddleware
 
@@ -119,21 +120,50 @@ DEFAULT_TILES = [
 ]
 
 
+MIN_OWNER_PASSWORD_LEN = 12
+
+
+def _seed_logins(db):
+    """Create the first logins.
+
+    Dev and the public demo get the well-known owner123/staff123 accounts.
+    A real production deploy (production and not demo mode) never does: the
+    first owner comes from INITIAL_OWNER_EMAIL / INITIAL_OWNER_PASSWORD, and
+    startup aborts if no owner exists and those aren't set.
+    """
+    if auth.is_production() and not demo_mode_enabled():
+        if db.query(models.User).filter(models.User.role == "owner").first():
+            return
+        email = (os.getenv("INITIAL_OWNER_EMAIL") or "").strip()
+        password = os.getenv("INITIAL_OWNER_PASSWORD") or ""
+        if not email or len(password) < MIN_OWNER_PASSWORD_LEN:
+            raise RuntimeError(
+                "No owner account exists. Set INITIAL_OWNER_EMAIL and "
+                f"INITIAL_OWNER_PASSWORD (>= {MIN_OWNER_PASSWORD_LEN} chars) for the "
+                "first start, or DEMO_MODE=true for a public demo.")
+        db.add(models.User(name="School Owner", email=email,
+                           password=auth.hash_password(password),
+                           role="owner", status="active"))
+        return
+
+    if not db.query(models.User).filter(models.User.email == "owner@sage.school").first():
+        db.add(models.User(
+            name="School Owner", email="owner@sage.school",
+            password=auth.hash_password("owner123"),
+            role="owner", status="active",
+        ))
+    if not db.query(models.User).filter(models.User.email == "staff@sage.school").first():
+        db.add(models.User(
+            name="Front Office", email="staff@sage.school",
+            password=auth.hash_password("staff123"),
+            role="staff", status="active",
+        ))
+
+
 def seed_defaults():
     db = SessionLocal()
     try:
-        if not db.query(models.User).filter(models.User.email == "owner@sage.school").first():
-            db.add(models.User(
-                name="School Owner", email="owner@sage.school",
-                password=auth.hash_password("owner123"),
-                role="owner", status="active",
-            ))
-        if not db.query(models.User).filter(models.User.email == "staff@sage.school").first():
-            db.add(models.User(
-                name="Front Office", email="staff@sage.school",
-                password=auth.hash_password("staff123"),
-                role="staff", status="active",
-            ))
+        _seed_logins(db)
         for acct_name in ("cash", "bank"):
             if not db.query(models.Account).filter(models.Account.name == acct_name).first():
                 db.add(models.Account(name=acct_name, opening_balance=0))
@@ -151,6 +181,10 @@ _scanner_task = None
 def _maybe_seed_demo():
     """Populate demo data when SEED_DEMO is truthy (idempotent)."""
     if os.getenv("SEED_DEMO", "").lower() not in ("1", "true", "yes"):
+        return
+    if auth.is_production() and not demo_mode_enabled():
+        # Seeding publishes well-known passwords; only allowed on a demo instance.
+        print("[demo_seed] skipped: SEED_DEMO needs DEMO_MODE in production")
         return
     import demo_seed
     db = SessionLocal()

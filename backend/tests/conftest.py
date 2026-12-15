@@ -5,11 +5,19 @@ Uses an in-memory SQLite database — each test gets a fresh one.
 
 import sys
 import os
+import tempfile
+
+# Must be set before any app module is imported:
+# - SAGE_DATA_DIR: CSV mirrors go to a temp dir, never the tracked data/ files.
+# - SECRET_KEY: a fixed, strong test key (no reliance on dev fallbacks).
+os.environ.setdefault("SAGE_DATA_DIR", tempfile.mkdtemp(prefix="sage-test-data-"))
+os.environ.setdefault("SECRET_KEY", "test-only-secret-key-0123456789abcdef0123")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from database import Base
 import models
@@ -21,6 +29,9 @@ def db():
     engine = create_engine(
         "sqlite:///:memory:",
         connect_args={"check_same_thread": False},
+        # One shared connection, so the in-memory DB is the same across threads
+        # (FastAPI's TestClient runs sync endpoints in a worker thread).
+        poolclass=StaticPool,
     )
     Base.metadata.create_all(bind=engine)
     Session = sessionmaker(bind=engine)

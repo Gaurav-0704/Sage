@@ -1,17 +1,19 @@
 import React, { useState } from "react";
 import { api } from "../api";
+import { useServerFlags } from "../demoMode";
 
 /**
  * Owner-only "reset the instance to empty" control.
  *
- * PROTOTYPE / DEMO ONLY — this exists so a demo visitor can wipe the sample
- * data and start fresh. Do NOT ship this in a real production deployment.
+ * LOCAL DEVELOPMENT ONLY — the server refuses it in demo mode and on any
+ * production deploy, and this button only renders when the server allows it.
  */
 export default function ClearDataButton({ label = "Clear all data" }) {
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const flags = useServerFlags();
 
   const clearAll = async () => {
     setBusy(true); setErr("");
@@ -23,6 +25,10 @@ export default function ClearDataButton({ label = "Clear all data" }) {
       setBusy(false);
     }
   };
+
+  // Local-dev convenience only: the server refuses it in demo and production,
+  // so don't offer it there (hidden while loading too).
+  if (!flags?.reset_data_allowed) return null;
 
   return (
     <>

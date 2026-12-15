@@ -351,6 +351,7 @@ class SchoolProfileIn(BaseModel):
 class ConfigOut(BaseModel):
     profile: dict
     integrations: dict
+    demo_mode: bool = False
 
 
 # ---------------- ANNOUNCEMENTS ---------------- #

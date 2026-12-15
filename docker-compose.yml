@@ -8,7 +8,8 @@ services:
     environment:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-haiku-4-5-20251001}
-      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      # Empty = random per-run key (local only). Set 32+ chars for anything real.
+      - SECRET_KEY=${SECRET_KEY:-}
       # Optional: point at Postgres; defaults to SQLite inside the container.
       - DATABASE_URL=${DATABASE_URL:-}
       # Set SEED_DEMO=true to populate sample students/teachers/marks on first run.

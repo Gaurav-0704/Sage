@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Navigate, Link } from "react-router-dom";
 import { useAuth } from "../auth";
+import { useDemoMode } from "../demoMode";
 
 const DEMO_ACCOUNTS = [
   { role: "Owner", email: "owner@sage.school", password: "owner123", note: "Full access — start here" },
@@ -14,7 +15,11 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showDemo, setShowDemo] = useState(true);   // popup opens on load
+  const demo = useDemoMode();                       // demo logins only on the public demo
+  const [dismissed, setDismissed] = useState(false);
+  const [reopened, setReopened] = useState(false);
+  const showDemo = demo === true && (reopened || !dismissed);
+  const setShowDemo = (open) => { if (open) { setReopened(true); } else { setReopened(false); setDismissed(true); } };
 
   if (user) return <Navigate to="/" replace />;
 
@@ -68,10 +73,12 @@ export default function Login() {
           <Link to="/signup">Create an account</Link>
         </div>
 
-        <button type="button" className="btn btn-secondary" style={{ marginTop: 4 }}
-                onClick={() => setShowDemo(true)}>
-          🔑 Show demo login details
-        </button>
+        {demo === true && (
+          <button type="button" className="btn btn-secondary" style={{ marginTop: 4 }}
+                  onClick={() => setShowDemo(true)}>
+            🔑 Show demo login details
+          </button>
+        )}
 
         <div style={{ textAlign: "center", marginTop: 16, fontSize: 11, color: "var(--text-3)" }}>
           © 2026 Gaurav Singh Thakur
