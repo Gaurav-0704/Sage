@@ -18,6 +18,7 @@ import uploads
 from dependencies import (
     get_db, require_owner, require_teacher, get_current_user,
 )
+from timeutil import utcnow
 
 router = APIRouter(prefix="/assignments", tags=["assignments"])
 
@@ -52,7 +53,7 @@ def upsert_submission(db: Session, assignment: models.Assignment, student: model
         if file_name:
             existing.file_name = file_name
             existing.file_path = file_path
-        existing.submitted_at = datetime.utcnow()
+        existing.submitted_at = utcnow()
         return existing
     sub = models.AssignmentSubmission(
         assignment_id=assignment.id, student_id=student.id,
@@ -187,7 +188,7 @@ def grade_submission(submission_id: int,
     sub.feedback = payload.feedback
     sub.status = "graded"
     sub.graded_by = teacher_user.id
-    sub.graded_at = datetime.utcnow()
+    sub.graded_at = utcnow()
     db.commit(); db.refresh(sub)
     return submission_out(db, sub)
 

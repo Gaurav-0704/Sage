@@ -119,7 +119,8 @@ CLASS_AGE = {
 # ---------- Generators ---------- #
 
 def gen_aadhaar() -> str:
-    return "".join(str(random.randint(0, 9)) for _ in range(12))
+    # Leading "0" is never issued by UIDAI, so this can't match a real person's ID.
+    return "0" + "".join(str(random.randint(0, 9)) for _ in range(11))
 
 
 def gen_phone() -> str:

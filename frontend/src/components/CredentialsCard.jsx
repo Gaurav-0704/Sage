@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useAuth } from "../auth";
+import { useDemoMode } from "../demoMode";
 
 /**
  * Shows the signed-in user's email + the seeded default password
@@ -28,7 +29,9 @@ export default function CredentialsCard() {
   const { user } = useAuth();
   const [show, setShow] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  if (!user) return null;
+  const demo = useDemoMode();
+  // Known default passwords are only shown on the public demo.
+  if (!user || demo !== true) return null;
 
   // Seeded demo logins all live on the @sage.school domain with a known default.
   const isDemo = !!user.email && user.email.endsWith("@sage.school") && !!DEFAULT_PWD[user.role];

@@ -12,7 +12,6 @@ underlying write the user just made.
 
 import csv
 import sys
-from datetime import datetime
 from pathlib import Path
 from sqlalchemy.orm import Session
 
@@ -20,6 +19,7 @@ import models
 from school_constants import (
     STUDENTS_CSV, TEACHERS_CSV, RECORDS_CSV, DATA_DIR, class_sort_key,
 )
+from timeutil import utcnow
 
 STUDENT_COLS = [
     "admission_no", "name", "student_class", "section",
@@ -95,7 +95,7 @@ def sync_records(db: Session) -> bool:
         rows = db.query(models.Student).all()
         rows.sort(key=lambda s: (class_sort_key(s.student_class),
                                   s.section or "", s.name or ""))
-        now = datetime.utcnow().isoformat(timespec="seconds")
+        now = utcnow().isoformat(timespec="seconds")
 
         with open(RECORDS_CSV, "w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=RECORD_COLS, extrasaction="ignore")

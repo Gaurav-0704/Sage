@@ -12,13 +12,14 @@ ORM models — Sage ERP.
     tiles                                      -> Tiles Agent
 """
 
-from datetime import datetime, date
+from datetime import date
 from sqlalchemy import (
     Column, Integer, String, Float, Date, DateTime, ForeignKey, Text, Boolean,
     UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 from database import Base
+from timeutil import utcnow
 
 
 class User(Base):
@@ -31,7 +32,7 @@ class User(Base):
     role = Column(String, nullable=False)  # owner | staff | teacher | student
     status = Column(String, default="active")  # active | pending | disabled
     can_do_front_office = Column(Boolean, default=False)  # for teachers
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class PasswordResetCode(Base):
@@ -55,7 +56,7 @@ class Notification(Base):
     body = Column(Text, nullable=False)
     kind = Column(String, default="email")
     delivered = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class Student(Base):
@@ -77,7 +78,7 @@ class Student(Base):
     last_year_dues = Column(Float, default=0)
     status = Column(String, default="active")
     admission_date = Column(Date, default=date.today)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     fees = relationship("Fee", back_populates="student", cascade="all, delete-orphan")
     payments = relationship("Payment", back_populates="student", cascade="all, delete-orphan")
@@ -95,7 +96,7 @@ class Teacher(Base):
     phone = Column(String)
     joined_date = Column(Date, default=date.today)
     photo_url = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class Assignment(Base):
@@ -110,7 +111,7 @@ class Assignment(Base):
     description = Column(Text)
     due_date = Column(Date)
     max_marks = Column(Float, default=10)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class AssignmentSubmission(Base):
@@ -133,7 +134,7 @@ class AssignmentSubmission(Base):
     feedback = Column(Text)
     graded_by = Column(Integer, ForeignKey("users.id"))
     graded_at = Column(DateTime)
-    submitted_at = Column(DateTime, default=datetime.utcnow)
+    submitted_at = Column(DateTime, default=utcnow)
 
 
 class FeeStructure(Base):
@@ -159,7 +160,7 @@ class Fee(Base):
     paid_amount = Column(Float, default=0)
     due_amount = Column(Float, nullable=False)
     due_date = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     student = relationship("Student", back_populates="fees")
 
@@ -176,7 +177,7 @@ class Payment(Base):
     reference = Column(String)
     note = Column(String)
     received_by = Column(Integer, ForeignKey("users.id"))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     student = relationship("Student", back_populates="payments")
 
@@ -192,7 +193,7 @@ class Expense(Base):
     date = Column(Date, nullable=False, default=date.today)
     note = Column(String)
     created_by = Column(Integer, ForeignKey("users.id"))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class Account(Base):
@@ -201,7 +202,7 @@ class Account(Base):
     id = Column(Integer, primary_key=True)
     name = Column(String, unique=True, nullable=False)
     opening_balance = Column(Float, default=0)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
 
 
 class Exam(Base):
@@ -212,7 +213,7 @@ class Exam(Base):
     academic_year = Column(String, nullable=False)
     student_class = Column(String, nullable=False)
     date = Column(Date)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     marks = relationship("Mark", back_populates="exam", cascade="all, delete-orphan")
 
@@ -226,7 +227,7 @@ class Mark(Base):
     subject = Column(String, nullable=False)
     max_marks = Column(Float, default=100)
     marks_obtained = Column(Float, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     exam = relationship("Exam", back_populates="marks")
 
@@ -245,7 +246,7 @@ class AuditLog(Base):
     summary = Column(String)                            # human-readable, e.g. "Added student"
     details = Column(Text)                              # optional JSON snapshot
     ip = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=utcnow, index=True)
 
 
 class ScannerRun(Base):
@@ -253,7 +254,7 @@ class ScannerRun(Base):
     __tablename__ = "scanner_runs"
 
     id = Column(Integer, primary_key=True)
-    started_at = Column(DateTime, default=datetime.utcnow)
+    started_at = Column(DateTime, default=utcnow)
     finished_at = Column(DateTime)
     triggered_by = Column(String, default="schedule")   # schedule | manual
     status = Column(String, default="running")          # running | ok | issues | failed
@@ -269,7 +270,7 @@ class AIConversation(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     title = Column(String, default="New conversation")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class AIMessage(Base):
@@ -281,7 +282,7 @@ class AIMessage(Base):
     content = Column(Text, nullable=False)
     actions = Column(Text)                               # JSON: proposed tool calls
     executed = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class Tile(Base):
@@ -296,7 +297,7 @@ class Tile(Base):
     color = Column(String, default="#d4a574")
     sort_order = Column(Integer, default=0)
     active = Column(Boolean, default=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class AIInsight(Base):
@@ -309,7 +310,7 @@ class AIInsight(Base):
     title = Column(String, nullable=False)
     body = Column(Text, nullable=False)
     action_hint = Column(String)                # suggested follow-up question for assistant
-    generated_at = Column(DateTime, default=datetime.utcnow, index=True)
+    generated_at = Column(DateTime, default=utcnow, index=True)
     dismissed = Column(Boolean, default=False)
 
 
@@ -339,7 +340,7 @@ class Attendance(Base):
     period = Column(Integer, nullable=False, default=0)   # 0 = whole day
     status = Column(String, nullable=False)               # present|absent|late|leave
     marked_by = Column(Integer, ForeignKey("users.id"))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class Setting(Base):
@@ -349,7 +350,7 @@ class Setting(Base):
 
     key = Column(String, primary_key=True)
     value = Column(Text)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
 
 
 class Announcement(Base):
@@ -364,7 +365,7 @@ class Announcement(Base):
     student_class = Column(String)                             # None = all classes
     created_by = Column(Integer, ForeignKey("users.id"))
     created_by_name = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=utcnow, index=True)
 
 
 class ParentLink(Base):
@@ -380,7 +381,7 @@ class ParentLink(Base):
     parent_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     student_id = Column(Integer, ForeignKey("students.id"), nullable=False, index=True)
     status = Column(String, nullable=False, default="pending")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
 
 class TimetableEntry(Base):
@@ -402,4 +403,4 @@ class TimetableEntry(Base):
     teacher_id = Column(Integer, ForeignKey("teachers.id"), index=True)
     room = Column(String)
     academic_year = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)

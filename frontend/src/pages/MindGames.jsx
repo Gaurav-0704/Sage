@@ -201,7 +201,6 @@ function QuickMath() {
 /* ---------- Reaction Time ---------- */
 function ReactionTime() {
   const [stage, setStage] = useState("idle");  // idle | wait | go | done | early
-  const [delay, setDelay] = useState(0);
   const [start, setStart] = useState(0);
   const [result, setResult] = useState(null);
   const [best, setBest] = useState(null);
@@ -211,7 +210,6 @@ function ReactionTime() {
     setStage("wait");
     setResult(null);
     const d = 1500 + Math.random() * 2500;
-    setDelay(d);
     t.current = setTimeout(() => {
       setStart(Date.now());
       setStage("go");

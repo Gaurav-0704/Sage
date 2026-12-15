@@ -6,7 +6,7 @@ The actual recording is done by AuditMiddleware mounted in main.py.
 Only owners can access these endpoints.
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 import models
 import schemas
 from dependencies import get_db, require_owner
+from timeutil import utcnow
 
 router = APIRouter(prefix="/audit", tags=["audit"])
 
@@ -30,7 +31,7 @@ def list_logs(
     db: Session = Depends(get_db),
     _owner: models.User = Depends(require_owner),
 ):
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    cutoff = utcnow() - timedelta(days=days)
     q = db.query(models.AuditLog).filter(models.AuditLog.created_at >= cutoff)
     if user_id is not None:
         q = q.filter(models.AuditLog.user_id == user_id)
@@ -57,7 +58,7 @@ def list_actors(
     _owner: models.User = Depends(require_owner),
 ):
     """Distinct users who made changes â€” for the filter dropdown."""
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    cutoff = utcnow() - timedelta(days=days)
     rows = db.query(
         models.AuditLog.user_id,
         models.AuditLog.user_name,
@@ -83,7 +84,7 @@ def audit_summary(
 ):
     """Counts of actions per user-role over the window."""
     from sqlalchemy import func
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    cutoff = utcnow() - timedelta(days=days)
     rows = db.query(
         models.AuditLog.user_role,
         models.AuditLog.method,

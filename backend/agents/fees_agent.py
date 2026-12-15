@@ -31,6 +31,7 @@ from dependencies import (
     get_db, require_owner, require_can_collect, require_school_member,
 )
 from school_constants import class_sort_key, PAYMENT_MODES
+from timeutil import utcnow
 
 SCHOOL_NAME = "Sage"
 
@@ -295,7 +296,7 @@ def _money(n: float) -> str:
 
 def _receipt_html(payment: models.Payment, student: models.Student,
                   school_name: str = SCHOOL_NAME) -> str:
-    issued = datetime.utcnow().strftime("%d %b %Y, %H:%M")
+    issued = utcnow().strftime("%d %b %Y, %H:%M")
     return f"""<!DOCTYPE html>
 <html><head>
 <meta charset="utf-8"/>

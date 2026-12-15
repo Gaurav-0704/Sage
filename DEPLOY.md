@@ -23,11 +23,27 @@ The API is always served under **`/api`**; the React app is served at `/`.
 4. On the app service → **Variables**:
    - `DATABASE_URL` → **Add Reference → Postgres → DATABASE_URL**
      (`postgres://` is auto-normalized to `postgresql://`).
-   - `SECRET_KEY` → a long random string.
+   - `SECRET_KEY` → **required**, at least 32 characters. Generate one with
+     `python -c "import secrets; print(secrets.token_urlsafe(48))"`. On Railway
+     (or with `SAGE_ENV=production`) the app **refuses to start** if it is missing,
+     short, or a placeholder like `change-me-in-production`.
+   - First owner account (required on the first start of a real deployment):
+     `INITIAL_OWNER_EMAIL` and `INITIAL_OWNER_PASSWORD` (12+ characters). Production
+     never creates the public `owner@sage.school / owner123` login. Once the owner
+     exists these two are ignored and can be removed.
+   - *(public demo only)* `DEMO_MODE=true` → keeps the well-known demo logins and
+     blocks password/email changes, user deletion and the data wipe, so visitors
+     can't lock each other out. It defaults to on whenever `SEED_DEMO=true`.
+     Demo mode also caps AI calls: `AI_DEMO_PER_VISITOR_PER_HOUR` (default 10)
+     and `AI_DEMO_GLOBAL_PER_DAY` (default 100).
+   - *(optional)* sign-in limits: `LOGIN_MAX_FAILURES` (default 10) per IP and per
+     email within `LOGIN_WINDOW_SECONDS` (default 900); `RESET_MAX_FAILURES`
+     (default 5) wrong reset codes. Limits are in-memory, so keep the service at one
+     replica / one worker (the default).
    - *(optional)* `ANTHROPIC_API_KEY`, email (`RESEND_API_KEY` or `SMTP_*`),
      payments (`RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`).
    - *(optional)* `SEED_DEMO=true` → fills sample students/teachers/marks for a
-     demo. **Leave it unset for a clean app** (the default).
+     demo (and turns on `DEMO_MODE`). **Leave it unset for a real school.**
 5. **Settings → Networking → Generate Domain.** Open it — you're done.
 
 `alembic upgrade head` runs on every deploy (no data dropped). The frontend's
@@ -58,7 +74,9 @@ and builds from that folder's `Dockerfile`.
 1. **Backend service** → Settings → **Root Directory: `backend`**.
    - Build/start come from `backend/Dockerfile` (`alembic upgrade head` then
      `uvicorn … --port $PORT`).
-   - Variables: `DATABASE_URL` (Postgres reference), `SECRET_KEY`,
+   - Variables: `DATABASE_URL` (Postgres reference), `SECRET_KEY` (32+ chars,
+     required), `INITIAL_OWNER_EMAIL` + `INITIAL_OWNER_PASSWORD` (first start) or
+     `DEMO_MODE=true`,
      `ALLOWED_ORIGINS` = the frontend URL (set after the next step), plus any
      optional keys.
    - Generate a domain.

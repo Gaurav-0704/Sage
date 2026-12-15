@@ -17,6 +17,8 @@ Staff   staff@sage.school / staff123
 
 Sign in as the **Owner** to see the full system; explore the dashboard, add a student, mark attendance, build a timetable, or ask the AI assistant to do it for you.
 
+The live instance runs in **demo mode** (`DEMO_MODE=true`): because these credentials are public, changing passwords or account emails, deleting users and wiping data are refused by the server so the demo stays usable for the next visitor, and the AI assistant is capped (10 requests per visitor per hour, 100 per day across all visitors). Everything else works normally.
+
 ---
 
 ## Why Sage is different
@@ -44,7 +46,7 @@ The three pillars that set it apart:
 
 ## What's inside
 
-A full K–10 system, not a demo:
+A full K–10 feature set (a working prototype; see the honest status below):
 
 - **Students & teachers** — records, roster, and two-way **Excel/CSV** sync (import, export, template) that shares the *exact same save path* as the manual "Add" form, so the sheet and the app never drift apart.
 - **Attendance** — daily *and* period-wise; teachers mark their classes, owners/parents/students view.
@@ -63,18 +65,22 @@ A full K–10 system, not a demo:
 
 ## Quality & verification
 
-Sage isn't a prototype — every domain is covered by automated tests and the full stack has been verified end-to-end.
+**Status: working prototype.** It has not been run by a real school. The core logic is tested; the UI largely is not.
 
-- **86 backend tests pass** (`pytest`), covering the logic that would actually hurt a school if wrong: fee math and due settlement, payment recording, attendance upsert/percentage, timetable conflict detection, parent claim verification, Excel import upsert/dedupe, report-card scoring, Razorpay signature verification, announcement targeting, and the demo seeder.
-- **Frontend builds clean** (`react-scripts build`, 0 errors) and lints clean.
-- **151 API routes** mount and import without error.
-- **Database-portable** — runs on SQLite (dev) and PostgreSQL (prod); schema is versioned with **Alembic** and verified to migrate from empty on both engines.
-- **Live end-to-end smoke** (single-service, clean database): the SPA serves, all five roles sign in, and every major surface — dashboard, finance, monthly/daily reports, insights, students, attendance, timetable, announcements, settings, report-card PDF — returns `200` with correct values.
-- **Clean repository** — no secrets, keys, debug logging or stray files committed; databases, `.env` and uploads are git-ignored.
+- **128 backend tests** (`pytest`, run in CI on every push/PR) cover the logic that would hurt a school if wrong: fee math and due settlement, payment recording, attendance upsert/percentage, timetable conflict detection, parent claim verification, Excel import upsert/dedupe, report-card scoring, Razorpay signature verification, announcement targeting, the demo seeder, and the security guards below.
+- **12 frontend smoke tests** (Jest + Testing Library): app shell and login, role-based route guards, and that demo credentials and the data-wipe control only appear when the server allows them. Most pages have no component tests yet.
+- **CI** (GitHub Actions): backend tests on Python 3.11, frontend tests, and a production build with lint warnings treated as errors.
+- **Database-portable**: SQLite (dev) and PostgreSQL (prod), schema versioned with **Alembic**.
+- **Secure defaults**: production refuses to start without a strong `SECRET_KEY` and never seeds the well-known `owner123` login; see [DEPLOY.md](DEPLOY.md).
 
 ```bash
-cd backend && pytest -q        # 86 passed
+cd backend && pytest -q                                   # backend
+cd frontend && CI=true npx react-scripts test --watchAll=false   # frontend
 ```
+
+- **Rate limits**: failed sign-ins and password-reset code guesses are limited per IP and per email; in demo mode, AI calls are capped per visitor per hour and per instance per day so the public demo can't run up API costs. Counters are in-memory (single-worker deploy).
+
+Not yet covered: per-page UI tests, load/performance testing, and a scheduled reset of the public demo's data.
 
 ---
 
@@ -101,11 +107,11 @@ docker compose up --build
 python run.py        # creates a venv, installs all deps, starts both servers
 ```
 
-Sign in with `owner@sage.school` / `owner123`, then change the password in **Settings** and set your school details. The AI assistant is optional — add `ANTHROPIC_API_KEY` to `.env` (`cp .env.example .env`) to enable it; everything else works with zero keys.
+Locally, sign in with `owner@sage.school` / `owner123`, then change the password in **Settings** and set your school details. (Production deploys don't create this account; see [DEPLOY.md](DEPLOY.md).) The AI assistant is optional — add `ANTHROPIC_API_KEY` to `.env` (`cp .env.example .env`) to enable it; everything else works with zero keys.
 
 Deploying to the cloud (single service + Postgres on Railway) is documented in **[DEPLOY.md](DEPLOY.md)**.
 
-> **Note on the live demo.** The hosted instance is a shared prototype for evaluation. As the owner you'll see a **"Clear all data & start fresh"** control on the dashboard (and in Settings → Danger zone) that wipes the sample data so you can try the system from an empty slate — your students/payments then persist normally in the database and the export sheet. That one-click reset is a **prototype/demo convenience and is not meant for a real production deployment**; remove it (the `ClearDataButton` and the `/api/config/reset-data` endpoint) before running a live school.
+> **"Clear all data" is local-development only.** The one-click wipe (`/api/config/reset-data`) is refused by the server in demo mode and on any production deploy, and the button only appears where the server allows it.
 
 ---
 

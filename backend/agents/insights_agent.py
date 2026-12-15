@@ -20,6 +20,8 @@ import models
 import schemas
 from school_constants import month_bounds
 from dependencies import get_db, require_owner
+import ratelimit
+from timeutil import utcnow
 
 router = APIRouter(prefix="/insights", tags=["insights"])
 
@@ -178,7 +180,7 @@ def generate_insights(db: Session) -> list[models.AIInsight]:
             title=str(item.get("title", ""))[:200],
             body=item.get("body", ""),
             action_hint=item.get("action_hint"),
-            generated_at=datetime.utcnow(),
+            generated_at=utcnow(),
             dismissed=False,
         )
         db.add(row)
@@ -201,7 +203,8 @@ def list_insights(
     return q.order_by(models.AIInsight.generated_at.desc()).limit(20).all()
 
 
-@router.post("/generate", response_model=list[schemas.AIInsightOut])
+@router.post("/generate", response_model=list[schemas.AIInsightOut],
+             dependencies=[Depends(ratelimit.ai_quota_dependency(require_owner))])
 def trigger_generation(
     db: Session = Depends(get_db),
     _owner: models.User = Depends(require_owner),
