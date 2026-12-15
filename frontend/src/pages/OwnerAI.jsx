@@ -27,7 +27,6 @@ export default function OwnerAI() {
   const [err, setErr]         = useState("");
   const [showHelp, setShowHelp] = useState(false);
   const bottomRef = useRef(null);
-  const abortRef  = useRef(null);
 
   // Accept pre-fill from Dashboard insights
   useEffect(() => {
