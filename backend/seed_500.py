@@ -124,7 +124,9 @@ def _phone():
 
 
 def _aadhaar():
-    return str(rng.randint(100000000000, 999999999999))
+    # Leading "0" makes it invalid by construction (real Aadhaar numbers never
+    # start with 0 or 1), so synthetic data can't collide with a real person's ID.
+    return "0" + str(rng.randint(10000000000, 99999999999))
 
 
 def main():
