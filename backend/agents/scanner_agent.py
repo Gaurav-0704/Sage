@@ -27,6 +27,7 @@ import notifications
 import schemas
 from database import SessionLocal
 from dependencies import get_db, require_owner
+from timeutil import utcnow
 
 router = APIRouter(prefix="/scanner", tags=["scanner"])
 
@@ -126,7 +127,7 @@ def run_scan(db: Session, triggered_by: str = "manual") -> models.ScannerRun:
 
     run.findings    = json.dumps(findings)
     run.issues_count = len(findings)
-    run.finished_at = datetime.utcnow()
+    run.finished_at = utcnow()
     run.status      = status
     run.summary     = (
         f"All clear ✓" if status == "ok"

@@ -20,6 +20,7 @@ import models
 import schemas
 from school_constants import month_bounds
 from dependencies import get_db, require_owner
+from timeutil import utcnow
 
 router = APIRouter(prefix="/insights", tags=["insights"])
 
@@ -178,7 +179,7 @@ def generate_insights(db: Session) -> list[models.AIInsight]:
             title=str(item.get("title", ""))[:200],
             body=item.get("body", ""),
             action_hint=item.get("action_hint"),
-            generated_at=datetime.utcnow(),
+            generated_at=utcnow(),
             dismissed=False,
         )
         db.add(row)

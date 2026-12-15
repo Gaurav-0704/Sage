@@ -15,6 +15,7 @@ import schemas
 from dependencies import (
     get_db, require_owner, require_can_collect,
 )
+from timeutil import utcnow
 
 router = APIRouter(prefix="/expenses", tags=["expenses"])
 
@@ -77,7 +78,7 @@ def _money(n: float) -> str:
 
 
 def _expense_receipt_html(e: models.Expense) -> str:
-    issued = datetime.utcnow().strftime("%d %b %Y, %H:%M")
+    issued = utcnow().strftime("%d %b %Y, %H:%M")
     return f"""<!DOCTYPE html>
 <html><head>
 <meta charset="utf-8"/>
