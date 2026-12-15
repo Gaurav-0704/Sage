@@ -1,6 +1,16 @@
 # KNOWN ISSUES — Sage
 
-**Status:** open, logged 2026-07-18
+**Status:** open, logged 2026-07-18. **Updated 2026-12-15:**
+
+- §1 No CI: **fixed.** `.github/workflows/ci.yml` runs backend pytest, frontend tests and a CI build.
+- §2 `.gitattributes`: **fixed** earlier (commit "LF normalization via .gitattributes").
+- §3 Public demo credentials: **fixed.** Production never seeds `owner123`; demo logins only show
+  and work in `DEMO_MODE`, where password/email changes, user deletion and the data wipe are blocked.
+- §4 `data/seed_students.csv`: synthetic (seeded RNG). Aadhaar values now start with `0`, which UIDAI
+  never issues, so they can't collide with a real person's ID. Tests no longer rewrite this file.
+
+Still open: no rate limiting on login or the AI endpoint (the public demo can spend the
+configured Anthropic key), no scheduled reset of demo data, most UI pages untested.
 
 Sage is the strongest repo in the portfolio by the scan's own measures: 31 commits,
 156 tracked files, **17 test files**, **16 of 16 dependencies pinned**, no junk
