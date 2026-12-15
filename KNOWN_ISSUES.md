@@ -9,8 +9,11 @@
 - §4 `data/seed_students.csv`: synthetic (seeded RNG). Aadhaar values now start with `0`, which UIDAI
   never issues, so they can't collide with a real person's ID. Tests no longer rewrite this file.
 
-Still open: no rate limiting on login or the AI endpoint (the public demo can spend the
-configured Anthropic key), no scheduled reset of demo data, most UI pages untested.
+- Rate limiting: **added.** Failed logins and reset-code guesses are limited; demo-mode AI calls
+  are capped per visitor (10/hour) and per instance (100/day), all env-configurable.
+
+Still open: rate-limit counters are in-memory (one worker/replica only), no scheduled reset of
+demo data, most UI pages untested.
 
 Sage is the strongest repo in the portfolio by the scan's own measures: 31 commits,
 156 tracked files, **17 test files**, **16 of 16 dependencies pinned**, no junk

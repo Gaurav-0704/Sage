@@ -24,6 +24,15 @@ import models
 import auth
 
 
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    """Rate-limit counters are process-global; isolate every test."""
+    import ratelimit
+    ratelimit.limiter.reset_all()
+    yield
+    ratelimit.limiter.reset_all()
+
+
 @pytest.fixture()
 def db():
     engine = create_engine(

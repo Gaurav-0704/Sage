@@ -17,7 +17,7 @@ Staff   staff@sage.school / staff123
 
 Sign in as the **Owner** to see the full system; explore the dashboard, add a student, mark attendance, build a timetable, or ask the AI assistant to do it for you.
 
-The live instance runs in **demo mode** (`DEMO_MODE=true`): because these credentials are public, changing passwords or account emails, deleting users and wiping data are refused by the server so the demo stays usable for the next visitor. Everything else works normally.
+The live instance runs in **demo mode** (`DEMO_MODE=true`): because these credentials are public, changing passwords or account emails, deleting users and wiping data are refused by the server so the demo stays usable for the next visitor, and the AI assistant is capped (10 requests per visitor per hour, 100 per day across all visitors). Everything else works normally.
 
 ---
 
@@ -67,7 +67,7 @@ A full K–10 feature set (a working prototype; see the honest status below):
 
 **Status: working prototype.** It has not been run by a real school. The core logic is tested; the UI largely is not.
 
-- **116 backend tests** (`pytest`, run in CI on every push/PR) cover the logic that would hurt a school if wrong: fee math and due settlement, payment recording, attendance upsert/percentage, timetable conflict detection, parent claim verification, Excel import upsert/dedupe, report-card scoring, Razorpay signature verification, announcement targeting, the demo seeder, and the security guards below.
+- **128 backend tests** (`pytest`, run in CI on every push/PR) cover the logic that would hurt a school if wrong: fee math and due settlement, payment recording, attendance upsert/percentage, timetable conflict detection, parent claim verification, Excel import upsert/dedupe, report-card scoring, Razorpay signature verification, announcement targeting, the demo seeder, and the security guards below.
 - **12 frontend smoke tests** (Jest + Testing Library): app shell and login, role-based route guards, and that demo credentials and the data-wipe control only appear when the server allows them. Most pages have no component tests yet.
 - **CI** (GitHub Actions): backend tests on Python 3.11, frontend tests, and a production build with lint warnings treated as errors.
 - **Database-portable**: SQLite (dev) and PostgreSQL (prod), schema versioned with **Alembic**.
@@ -78,7 +78,9 @@ cd backend && pytest -q                                   # backend
 cd frontend && CI=true npx react-scripts test --watchAll=false   # frontend
 ```
 
-Not yet covered: per-page UI tests, load/performance testing, rate limiting on login and the AI endpoint, and a scheduled reset of the public demo's data.
+- **Rate limits**: failed sign-ins and password-reset code guesses are limited per IP and per email; in demo mode, AI calls are capped per visitor per hour and per instance per day so the public demo can't run up API costs. Counters are in-memory (single-worker deploy).
+
+Not yet covered: per-page UI tests, load/performance testing, and a scheduled reset of the public demo's data.
 
 ---
 

@@ -8,12 +8,13 @@ password with an email-delivered 6-digit code, and owner approval endpoints.
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 import auth
 import models
 import notifications
+import ratelimit
 import schemas
 from demo_mode import forbid_in_demo
 from dependencies import get_db, get_current_user, require_owner
@@ -27,10 +28,14 @@ SCHOOL_NAME = "Sage"
 # ---------------- Login ---------------- #
 
 @router.post("/login", response_model=schemas.TokenOut)
-def login(payload: schemas.LoginIn, db: Session = Depends(get_db)):
+def login(payload: schemas.LoginIn, request: Request, db: Session = Depends(get_db)):
+    ip = ratelimit.client_ip(request)
+    ratelimit.check_login_allowed(ip, payload.email)
     user = db.query(models.User).filter(models.User.email == payload.email).first()
     if not user or not auth.verify_password(payload.password, user.password):
+        ratelimit.record_login_failure(ip, payload.email)
         raise HTTPException(status_code=401, detail="Invalid email or password")
+    ratelimit.record_login_success(payload.email)
     if user.status == "pending":
         raise HTTPException(
             status_code=403,
@@ -236,9 +241,13 @@ def forgot_password(payload: schemas.ForgotIn, db: Session = Depends(get_db)):
 
 
 @router.post("/reset", dependencies=[Depends(forbid_in_demo)])
-def reset_password(payload: schemas.ResetIn, db: Session = Depends(get_db)):
+def reset_password(payload: schemas.ResetIn, request: Request,
+                   db: Session = Depends(get_db)):
+    ip = ratelimit.client_ip(request)
+    ratelimit.check_reset_allowed(ip, payload.email)
     user = db.query(models.User).filter(models.User.email == payload.email).first()
     if not user:
+        ratelimit.record_reset_failure(ip, payload.email)
         raise HTTPException(400, "Invalid code or email.")
     if len(payload.new_password) < 6:
         raise HTTPException(400, "New password must be at least 6 characters.")
@@ -249,6 +258,7 @@ def reset_password(payload: schemas.ResetIn, db: Session = Depends(get_db)):
         models.PasswordResetCode.used == False,
     ).order_by(models.PasswordResetCode.id.desc()).first()
     if not rec:
+        ratelimit.record_reset_failure(ip, payload.email)
         raise HTTPException(400, "Invalid code.")
 
     expires_at = rec.expires_at

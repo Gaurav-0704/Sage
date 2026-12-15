@@ -35,6 +35,7 @@ import auth
 import models
 import schemas
 from dependencies import get_db, require_owner
+import ratelimit
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -819,7 +820,7 @@ def conversation_messages(conv_id: int,
     ).order_by(models.AIMessage.id).all()
 
 
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(ratelimit.ai_quota_dependency(require_owner))])
 def chat(payload: schemas.AIChatIn,
          db: Session = Depends(get_db),
          owner: models.User = Depends(require_owner)):
@@ -1031,7 +1032,7 @@ def _stream_claude(messages: list[dict]):
         yield "data: " + json.dumps({"error": str(e)}) + "\n\n"
 
 
-@router.post("/stream")
+@router.post("/stream", dependencies=[Depends(ratelimit.ai_quota_dependency(require_owner))])
 def stream_chat(
     payload: schemas.AIChatIn,
     db: Session = Depends(get_db),

@@ -34,6 +34,12 @@ The API is always served under **`/api`**; the React app is served at `/`.
    - *(public demo only)* `DEMO_MODE=true` → keeps the well-known demo logins and
      blocks password/email changes, user deletion and the data wipe, so visitors
      can't lock each other out. It defaults to on whenever `SEED_DEMO=true`.
+     Demo mode also caps AI calls: `AI_DEMO_PER_VISITOR_PER_HOUR` (default 10)
+     and `AI_DEMO_GLOBAL_PER_DAY` (default 100).
+   - *(optional)* sign-in limits: `LOGIN_MAX_FAILURES` (default 10) per IP and per
+     email within `LOGIN_WINDOW_SECONDS` (default 900); `RESET_MAX_FAILURES`
+     (default 5) wrong reset codes. Limits are in-memory, so keep the service at one
+     replica / one worker (the default).
    - *(optional)* `ANTHROPIC_API_KEY`, email (`RESEND_API_KEY` or `SMTP_*`),
      payments (`RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`).
    - *(optional)* `SEED_DEMO=true` → fills sample students/teachers/marks for a
